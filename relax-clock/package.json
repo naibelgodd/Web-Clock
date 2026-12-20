@@ -1,0 +1,12 @@
+{
+  "name": "relax-clock",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A local-first clock and relaxation website for GitHub Pages.",
+  "scripts": {
+    "check": "node --check js/app.js && node --check js/clock.js && node --check js/audio.js && node --check js/backgrounds.js && node --check js/storage.js && node --check js/timers.js && node --check js/youtube.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=18" }
+}
