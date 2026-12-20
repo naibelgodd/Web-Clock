@@ -1,51 +1,38 @@
-# Relax Clock
+# Relax Clock — Không gian đồng hồ và thư giãn
 
-Một không gian đồng hồ và thư giãn ưu tiên lưu trữ cục bộ (local-first) dành cho trình duyệt máy tính và thiết bị di động. Dự án này là trang tĩnh và có thể được lưu trữ trực tiếp trên **GitHub Pages**; nó không cần máy chủ, tài khoản cơ sở dữ liệu hay khóa API trả phí.
+Relax Clock là website tĩnh, ưu tiên lưu dữ liệu ngay trên thiết bị, có thể triển khai miễn phí bằng GitHub Pages. Không cần máy chủ riêng, tài khoản trực tuyến hoặc API key trả phí.
 
-## Các tính năng đi kèm
+## Tính năng
 
-- Mười kiểu hiển thị đồng hồ: kỹ thuật số (digital), đồng hồ kim (analog), LED, lật số (flip), tối giản (minimal), hiện đại (modern), cổ điển (classic), dạng chữ (words), đắm chìm (immersive) và kính mờ (glass).
-- Định dạng 12/24 giờ, hiển thị giây, bật/tắt thứ/tháng/năm, ngôn ngữ địa phương (locale), múi giờ, định dạng ngày, màu sắc, kích thước, độ mờ, độ đậm chữ, khoảng cách chữ, đổ bóng, tùy chọn tải lên phông chữ và lời chào cá nhân.
-- Tám cảnh quan SVG gốc cùng hình nền tải lên từ thiết bị, các tùy chỉnh độ sáng/độ tương phản/độ bão hòa/độ mờ/lớp phủ, danh sách yêu thích, chọn ngẫu nhiên, chuyển đổi cảnh ngày/đêm, hiệu ứng thị sai (parallax) và tùy chọn các hạt hiệu ứng thời tiết.
-- Mười tám lớp âm thanh môi trường tạo bằng thuật toán thông qua Web Audio API. Các lớp âm thanh có thể được trộn và điều khiển riêng lẻ; các bản phối có thể được lưu thành cài đặt sẵn (preset).
-- Phát video và danh sách phát YouTube thông qua YouTube IFrame Player API chính thức. Trình phát hỗ trợ liên kết video/danh sách phát, các nút điều khiển phát, âm lượng, chuyển bài trước/sau (khi khả dụng) và thông báo lỗi phát lại.
-- Nhiều bộ đếm ngược, đồng hồ bấm giờ có tính vòng (laps), các phiên Pomodoro có thể tùy chỉnh, báo thức một lần và theo ngày trong tuần, báo lại (snooze) và chuông tổng hợp.
-- Hồ sơ khách/tên cục bộ, tự động lưu cài đặt, tải tệp lên IndexedDB, sao lưu/khôi phục JSON và xóa dữ liệu cục bộ.
-- Bố cục tương thích (responsive) trên máy tính, máy tính bảng và điện thoại di động.
+- **Đồng hồ:** 10 kiểu hiển thị; tùy chỉnh màu, cỡ chữ, font, độ đậm, khoảng cách, ngày tháng, 12/24 giờ và múi giờ.
+- **Toàn màn hình:** nút toàn màn hình chỉ giữ lại đồng hồ và ngày tháng; nhấn `Esc` hoặc nút `×` để thoát.
+- **Phong cảnh:** 8 hình nền SVG gốc, tải ảnh riêng, điều chỉnh độ sáng, tương phản, bão hòa, độ mờ và hiệu ứng nền.
+- **Âm thanh thư giãn:** 18 lớp âm thanh tổng hợp bằng Web Audio API; có thể phối nhiều lớp, chỉnh âm lượng riêng và lưu bản phối. Âm thanh đã được hạ mức nền, lọc bớt dải cao gắt, làm dịu tiếng giọt nước và bỏ hiệu ứng lách tách sắc ở lò sưởi.
+- **YouTube:** thêm video hoặc playlist bằng đường dẫn/mã, phát/tạm dừng, trước/sau, danh sách bài đang phát, trộn bài và ba chế độ lặp: tắt, lặp cả danh sách, lặp một bài.
+- **Công cụ thời gian:** đếm ngược, nhiều bộ đếm, bấm giờ, Pomodoro, báo thức, âm báo và báo lại.
+- **Cài đặt:** giao diện tiếng Việt, hồ sơ khách/tên hiển thị, tự lưu, xuất/nhập JSON, quản lý hình nền và font tải lên.
+- **Responsive:** bố cục cho máy tính, máy tính bảng và điện thoại.
 
-## Chạy cục bộ
+## Chạy thử trên máy tính
 
-Sử dụng máy chủ tĩnh cục bộ thay vì mở trực tiếp tệp `index.html`, vì các mô-đun JavaScript và bộ nhớ trình duyệt hoạt động ổn định hơn qua giao thức HTTP.
+Không nên mở trực tiếp `index.html` bằng cách nhấp đúp vì trình duyệt có thể hạn chế JavaScript module và bộ nhớ. Hãy chạy một máy chủ tĩnh tại thư mục dự án:
 
 ```bash
-cd relax-clock
 python -m http.server 8000
 ```
 
-Mở `http://localhost:8000` trên trình duyệt của bạn. Bạn cũng có thể sử dụng tiện ích mở rộng VS Code Live Server.
+Mở `http://localhost:8000` trong trình duyệt.
 
-## Triển khai lên GitHub Pages
+## Đưa website lên GitHub Pages
 
-1. Tạo một kho lưu trữ (repository) GitHub mới, ví dụ `relax-clock`.
-2. Tải toàn bộ nội dung của thư mục này lên thư mục gốc của kho lưu trữ. Giữ nguyên vị trí hiện tại của các thư mục `backgrounds`, `assets`, `css` và `js`.
-3. Mở **Settings → Pages** trong kho lưu trữ.
-4. Tại mục **Build and deployment**, chọn **Deploy from a branch**.
-5. Chọn nhánh xuất bản của bạn (thường là `main`) và thư mục `/ (root)`, sau đó lưu lại.
-6. Chờ GitHub Pages xuất bản trang web. Địa chỉ thường có dạng `https://YOUR-USERNAME.github.io/REPOSITORY-NAME/`.
-7. Sau những lần chỉnh sửa tiếp theo, hãy commit và push các tệp đã cập nhật. GitHub Pages sẽ tự động xuất bản phiên bản mới.
-
-Trang web sử dụng đường dẫn tương đối cho tài nguyên và mô-đun, do đó nó được thiết kế để hoạt động từ một đường dẫn con của kho lưu trữ như `/relax-clock/`, chứ không chỉ từ tên miền gốc. Giữ tệp `.nojekyll` ở thư mục gốc của kho lưu trữ.
-
-### Ví dụ lệnh Git
-
-```bash
-git init
-git add .
-git commit -m "Add Relax Clock website"
-git branch -M main
-git remote add origin https://github.com/YOUR-USERNAME/relax-clock.git
-git push -u origin main
-```
+1. Tạo repository GitHub mới, ví dụ `relax-clock`.
+2. Giải nén gói ZIP rồi tải **toàn bộ nội dung bên trong thư mục `relax-clock`** lên thư mục gốc của repository. `index.html` phải nằm ngay ở thư mục gốc.
+3. Giữ nguyên các thư mục `assets`, `backgrounds`, `css`, `js`, `tests` và file `.nojekyll`.
+4. Trong repository, mở **Settings → Pages**.
+5. Ở **Build and deployment**, chọn **Deploy from a branch**.
+6. Chọn nhánh `main`, thư mục `/ (root)`, rồi nhấn **Save**.
+7. Chờ GitHub Pages triển khai xong và mở đường dẫn có dạng `https://TEN-GITHUB.github.io/relax-clock/`.
+8. Khi cập nhật website, upload file mới, ghi đè file cũ rồi **Commit changes**. GitHub Pages sẽ tự triển khai lại.
 
 ## Cấu trúc dự án
 
@@ -54,59 +41,44 @@ relax-clock/
 ├── .nojekyll
 ├── index.html
 ├── README.md
+├── HANDOFF-REPORT.md
 ├── LICENSE
 ├── package.json
 ├── assets/
-│   └── favicon.svg
 ├── backgrounds/
-│   ├── forest.svg
-│   ├── mountain.svg
-│   ├── ocean.svg
-│   ├── sunset.svg
-│   ├── starry.svg
-│   ├── rain.svg
-│   ├── field.svg
-│   └── mist.svg
 ├── css/
-│   └── styles.css
 ├── js/
-│   ├── app.js
-│   ├── audio.js
-│   ├── backgrounds.js
-│   ├── clock.js
-│   ├── storage.js
-│   ├── timers.js
-│   └── youtube.js
 └── tests/
-    └── core.test.js
 ```
 
-## Kiểm tra
+## Kiểm tra mã nguồn
 
-Node.js 18 trở lên có thể chạy các bước kiểm tra mã nguồn và kiểm thử đơn vị (unit test):
+Cần Node.js 18 trở lên. Chạy tại thư mục dự án:
 
 ```bash
 npm run check
 npm test
 ```
 
-Các bài kiểm tra bao gồm cú pháp JavaScript, bộ đếm thời gian cốt lõi, định dạng đồng hồ và hành vi phân tích liên kết YouTube. Trang web cũng yêu cầu kiểm thử thủ công trên trình duyệt đối với đầu ra âm thanh, tải lên IndexedDB và phát YouTube vì những tính năng này phụ thuộc vào quyền của trình duyệt, hỗ trợ của thiết bị và tình trạng kết nối mạng.
+Các kiểm tra hiện có xác nhận cú pháp JavaScript, định dạng giờ, bộ đếm theo timestamp, báo thức, Pomodoro, phân tích đường dẫn YouTube và hiển thị hàng đợi video đã lưu. YouTube phát thật và âm thanh cần được kiểm tra trên trình duyệt có kết nối mạng/thiết bị âm thanh.
 
-## Các giới hạn thực tế
+## Lưu ý về danh sách YouTube
 
-- **Hồ sơ chỉ lưu cục bộ.** Tên/ảnh đại diện được lưu trong trình duyệt hiện tại. Không có danh tính trực tuyến, mật khẩu, khôi phục tài khoản hay đồng bộ hóa giữa các thiết bị.
-- **Báo thức yêu cầu trang phải luôn mở.** Các trình duyệt sẽ hạn chế hoạt động của các tab chạy nền và có thể đưa thiết bị vào chế độ ngủ. Relax Clock không thể phát chuông báo thức một cách đáng tin cậy sau khi tab bị đóng, trình duyệt thoát hoặc thiết bị ngủ. Thông báo là tùy chọn và phụ thuộc vào quyền của trình duyệt.
-- **Các lớp âm thanh môi trường được tổng hợp bằng thuật toán.** Các lớp âm thanh mưa, nước, gió, chim, côn trùng, lửa và tiếng ồn là các kết cấu âm thanh Web Audio tạo theo quy trình, không phải bản ghi âm thực địa. Trình duyệt của bạn phải hỗ trợ Web Audio và nhận được thao tác tương tác từ người dùng trước khi âm thanh bắt đầu phát.
-- **YouTube cần có kết nối internet.** Một số video/danh sách phát ở chế độ riêng tư, đã bị xóa, bị giới hạn khu vực hoặc không cho phép nhúng. Tự động phát, quảng cáo và khả năng phát lại do YouTube và trình duyệt kiểm soát. Dự án này không trích xuất âm thanh hay vượt qua các giới hạn.
-- **Tệp tùy chỉnh sử dụng bộ nhớ trình duyệt.** Hình nền tải lên bị giới hạn ở mức 12 MB và phông chữ tải lên giới hạn ở mức 8 MB. Hạn mức IndexedDB khác nhau tùy theo trình duyệt và thiết bị. Hãy xuất bản sao lưu JSON trước khi xóa dữ liệu trang web hoặc chuyển sang trình duyệt khác.
-- **Thông tin thời tiết không được hiển thị.** Giao diện chỉ bao gồm các hạt hiệu ứng thời tiết trang trí tùy chọn, không có dữ liệu dự báo trực tiếp. Không có nhà cung cấp thời tiết hay khóa API nào được cấu hình.
-- **Kết nối bên ngoài.** Google Fonts có thể được yêu cầu để tải phông chữ Manrope/DM Mono, và API trình phát chính thức của YouTube được tải để phát nhạc. Các phông chữ dự phòng của hệ thống và toàn bộ cảnh SVG cục bộ vẫn khả dụng nếu Google Fonts không tải được; việc phát YouTube đương nhiên cần dịch vụ của YouTube.
-- **Thay đổi múi giờ.** Đồng hồ chính sử dụng trình triển khai `Intl.DateTimeFormat` của trình duyệt và múi giờ IANA đã chọn. Lịch báo thức sử dụng múi giờ cục bộ của thiết bị.
+YouTube IFrame Player API cung cấp danh sách ID video; thông tin tên bài đầy đủ của mọi mục không phải lúc nào cũng được cung cấp cùng lúc. Vì vậy hàng đợi có thể hiển thị tên bài hiện tại và mã video cho các mục còn lại. Khi YouTube không cho phép nhúng, video riêng tư, bị xóa hoặc bị giới hạn khu vực, website sẽ hiển thị lỗi từ trình phát.
+
+## Giới hạn kỹ thuật
+
+- **Âm thanh thư giãn:** các lớp âm thanh hiện được tổng hợp bằng Web Audio, không phải toàn bộ là bản ghi âm thực địa. Bản sửa này giảm độ gắt và âm lượng mặc định; cảm nhận âm thanh còn phụ thuộc tai nghe/loa và thiết bị. Trình duyệt cần một thao tác của người dùng trước khi phát.
+- **Báo thức:** chỉ được kiểm tra khi trang còn mở. Trình duyệt có thể giảm hoạt động nền; website không thể bảo đảm báo thức khi đóng tab, thoát trình duyệt hoặc thiết bị ngủ.
+- **Hồ sơ:** tên và tùy chỉnh chỉ lưu trong trình duyệt hiện tại, không phải tài khoản trực tuyến và không tự đồng bộ giữa thiết bị.
+- **YouTube:** cần kết nối Internet. Tự động phát, quảng cáo, quyền nhúng và khả năng phát do YouTube/trình duyệt quyết định.
+- **Tệp tải lên:** hình nền/font nằm trong IndexedDB của trình duyệt; hạn mức lưu trữ khác nhau theo thiết bị. Hãy xuất bản sao lưu trước khi xóa dữ liệu trình duyệt.
+- **Thời tiết:** các hạt mưa/tuyết là hiệu ứng trang trí, không phải dữ liệu dự báo trực tiếp.
 
 ## Quyền riêng tư
 
-Không bao gồm công cụ phân tích, pixel theo dõi, dịch vụ đăng nhập hay cơ sở dữ liệu từ xa nào. Cài đặt và dữ liệu hồ sơ vẫn nằm trong bộ nhớ trình duyệt trừ khi người dùng xuất bản sao lưu. YouTube và Google Fonts là các dịch vụ của bên thứ ba khi được sử dụng.
+Không có hệ thống đăng nhập, máy chủ tài khoản, phân tích truy cập hoặc pixel theo dõi. Hồ sơ và cài đặt được lưu trong trình duyệt. Khi dùng YouTube hoặc Google Fonts, trình duyệt sẽ kết nối tới dịch vụ tương ứng.
 
 ## Giấy phép
 
-Mã nguồn dự án và các hình minh họa cảnh quan SVG gốc được cung cấp theo Giấy phép MIT. Tên thương hiệu và dịch vụ của bên thứ ba vẫn thuộc quyền sở hữu của các chủ sở hữu tương ứng.
+Mã nguồn và tranh phong cảnh SVG gốc được cung cấp theo MIT License. Tên thương hiệu và dịch vụ bên thứ ba thuộc về chủ sở hữu tương ứng.

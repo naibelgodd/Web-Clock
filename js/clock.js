@@ -1,9 +1,13 @@
 const two = value => String(value).padStart(2, '0');
-const numberWords = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
-const tensWords = ['', '', 'twenty', 'thirty', 'forty', 'fifty'];
+const numberWords = ['không','một','hai','ba','bốn','năm','sáu','bảy','tám','chín','mười','mười một','mười hai','mười ba','mười bốn','mười lăm','mười sáu','mười bảy','mười tám','mười chín'];
+const tensWords = ['', '', 'hai mươi', 'ba mươi', 'bốn mươi', 'năm mươi'];
 function toWords(number) {
   if (number < 20) return numberWords[number];
-  return `${tensWords[Math.floor(number / 10)]}${number % 10 ? ` ${numberWords[number % 10]}` : ''}`;
+  const tens = Math.floor(number / 10);
+  const unit = number % 10;
+  if (!unit) return tensWords[tens];
+  const unitWord = unit === 1 ? 'mốt' : unit === 4 ? 'tư' : unit === 5 ? 'lăm' : numberWords[unit];
+  return `${tensWords[tens]} ${unitWord}`;
 }
 
 export class ClockEngine {

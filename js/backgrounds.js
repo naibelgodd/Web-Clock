@@ -93,8 +93,8 @@ export class BackgroundManager {
   }
 
   async saveUpload(file) {
-    if (!file || !file.type.startsWith('image/')) throw new Error('Please choose a supported image.');
-    if (file.size > 12 * 1024 * 1024) throw new Error('Images must be smaller than 12 MB.');
+    if (!file || !file.type.startsWith('image/')) throw new Error('Hãy chọn một định dạng hình ảnh được hỗ trợ.');
+    if (file.size > 12 * 1024 * 1024) throw new Error('Ảnh phải có dung lượng nhỏ hơn 12 MB.');
     const id = `upload-${crypto.randomUUID()}`;
     const blob = file.slice(0, file.size, file.type);
     await this.storage.putAsset({ id, type: 'background', name: file.name, mime: file.type, blob });

@@ -18,8 +18,8 @@ export const DEFAULT_SETTINGS = {
     overlay: 30, motion: 20, parallax: false, weather: false, auto: false,
     nightId: 'starry', favorites: []
   },
-  audio: { master: 70, remember: false, lastMix: {}, presets: [] },
-  music: { volume: 55, compact: true, playlists: [] },
+  audio: { master: 48, remember: false, lastMix: {}, presets: [] },
+  music: { volume: 55, compact: true, playlists: [], shuffle: false, repeat: 'off' },
   timer: { defaultSound: 'soft-bell', wakeLock: false, alarms: [], focus: 25, shortBreak: 5, longBreak: 15, sessionsBeforeLong: 4, autoStartBreaks: false },
   alarm: { volume: 70, notifications: false }
 };
@@ -108,7 +108,7 @@ export class StorageManager {
   }
 
   async putAsset(asset) {
-    if (!this.db) throw new Error('Local file storage is not available in this browser.');
+    if (!this.db) throw new Error('Trình duyệt này không hỗ trợ lưu tệp cục bộ.');
     return this.#request('readwrite', store => store.put(asset));
   }
 
@@ -139,7 +139,7 @@ export class StorageManager {
       const request = operation(transaction.objectStore('assets'));
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
-      transaction.onabort = () => reject(transaction.error || new Error('Storage transaction aborted'));
+      transaction.onabort = () => reject(transaction.error || new Error('Giao dịch lưu trữ đã bị hủy'));
     });
   }
 
@@ -180,7 +180,7 @@ export class StorageManager {
 
   async importBundle(bundle) {
     if (!bundle || bundle.format !== 'relax-clock-backup' || !bundle.settings || !bundle.profile) {
-      throw new Error('This file is not a valid Relax Clock backup.');
+      throw new Error('Tệp này không phải bản sao lưu Relax Clock hợp lệ.');
     }
     const settings = mergeDeep(DEFAULT_SETTINGS, bundle.settings);
     const profile = {

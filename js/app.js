@@ -10,6 +10,127 @@ const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const makeId = prefix => `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 
+const VI_TRANSLATIONS = {
+  'Guest':'Khách','Stopwatch':'Bấm giờ','Pomodoro':'Pomodoro','Reduce motion':'Giảm chuyển động','Slow':'Chậm','Balanced':'Cân bằng','Fast':'Nhanh','twelve':'mười hai','YouTube playlist':'Danh sách phát YouTube','YouTube video':'Video YouTube','Playlist':'Danh sách phát','VIDEO':'VIDEO','RELAX CLOCK':'RELAX CLOCK','Stop sound':'Tắt âm thanh','ALL SOUNDS':'TẤT CẢ ÂM THANH','ALL PLAYLISTS':'TẤT CẢ DANH SÁCH PHÁT',
+  'YOUR PERSONAL SPACE':'KHÔNG GIAN RIÊNG CỦA BẠN','SLOW DOWN · BREATHE · BEGIN AGAIN':'CHẬM LẠI · HÍT THỞ · BẮT ĐẦU LẠI',
+  'Make room':'Dành chỗ','for a moment.':'cho một khoảnh khắc.','TIME TO BREATHE':'SỐNG CHẬM MỘT NHỊP','WORKSPACE':'KHÔNG GIAN LÀM VIỆC',
+  'Home':'Trang chủ','Clock':'Đồng hồ','Sounds':'Âm thanh','Music':'Nhạc','Timer':'Bộ đếm giờ','Settings':'Cài đặt',
+  'LOCAL TIME':'GIỜ ĐỊA PHƯƠNG','Local profile':'Hồ sơ trên thiết bị','YOUR SPACE':'KHÔNG GIAN CỦA BẠN','LIVE LOCAL TIME':'GIỜ THỰC TẠI',
+  'LOCAL TIMEZONE':'MÚI GIỜ THIẾT BỊ','DEVICE LOCAL TIME':'GIỜ THEO THIẾT BỊ','A quiet moment, Guest.':'Một khoảnh khắc bình yên.','A LITTLE SPACE FOR YOURSELF':'MỘT GÓC NHỎ DÀNH CHO BẠN',
+  'Customize clock':'Tùy chỉnh đồng hồ','ATMOSPHERE':'KHÔNG GIAN ÂM THANH','Set the mood':'Chọn không gian thư giãn','Layer sounds that help you slow down and settle in.':'Phối các âm thanh dịu nhẹ để thư giãn và tập trung.',
+  'Rain':'Mưa','Forest':'Rừng','Ocean':'Đại dương','Fire':'Lửa','No sounds playing':'Chưa phát âm thanh','Open soundscape':'Mở thư viện âm thanh',
+  'FOCUS SESSION':'PHIÊN TẬP TRUNG','Find your flow':'Tìm nhịp tập trung','READY WHEN YOU ARE':'SẴN SÀNG KHI BẠN MUỐN','Start focus':'Bắt đầu tập trung',
+  '25 min focus · 5 min rest':'25 phút tập trung · 5 phút nghỉ','MAKE IT YOURS':'TÙY CHỈNH THEO Ý BẠN','Clock studio':'Phòng tùy chỉnh đồng hồ',
+  'Shape the way time appears in your space.':'Tùy chỉnh cách thời gian xuất hiện trong không gian của bạn.','Reset clock style':'Đặt lại kiểu đồng hồ',
+  'LIVE PREVIEW':'XEM TRƯỚC TRỰC TIẾP','SYNCED':'ĐÃ ĐỒNG BỘ','Changes appear instantly and are saved automatically.':'Thay đổi được áp dụng ngay và tự động lưu.',
+  'Style':'Kiểu dáng','Display':'Hiển thị','Typography':'Chữ viết','Effects':'Hiệu ứng','Clock style':'Kiểu đồng hồ','Digital':'Kỹ thuật số','Analog':'Đồng hồ kim',
+  'LED':'Đèn LED','Flip':'Lật số','Minimal':'Tối giản','Modern':'Hiện đại','Classic':'Cổ điển','In words':'Bằng chữ','Immersive':'Toàn màn hình','Glass':'Kính trong suốt',
+  'Clock color':'Màu đồng hồ','Opacity':'Độ trong suốt','Size':'Kích thước','Weight':'Độ đậm','Light':'Mảnh','Regular':'Thông thường','Medium':'Vừa','Semibold':'Bán đậm','Bold':'Đậm',
+  'Time format':'Định dạng giờ','24 hour':'24 giờ','12 hour':'12 giờ','Timezone':'Múi giờ','Device local':'Theo thiết bị','Ho Chi Minh':'Thành phố Hồ Chí Minh','Tokyo':'Tokyo','Seoul':'Seoul','Singapore':'Singapore','London':'Luân Đôn','Paris':'Paris','New York':'New York','Los Angeles':'Los Angeles','UTC':'UTC',
+  'Language':'Ngôn ngữ','English':'Tiếng Anh','日本語':'Tiếng Nhật','Français':'Tiếng Pháp','Deutsch':'Tiếng Đức','Show seconds':'Hiện giây','Display the seconds counter':'Hiển thị bộ đếm giây','Show date':'Hiện ngày','Display date beneath the time':'Hiển thị ngày bên dưới giờ',
+  'Show weekday':'Hiện thứ','Include the day of the week':'Hiển thị thứ trong tuần','Show month':'Hiện tháng','Include the month in the date':'Hiển thị tháng','Show year':'Hiện năm','Include the year in the date':'Hiển thị năm',
+  'Show AM / PM':'Hiện SA / CH','Only applies to 12-hour format':'Chỉ áp dụng cho định dạng 12 giờ','Date format':'Định dạng ngày','Sunday, December 20, 2026':'Chủ Nhật, ngày 20 tháng 12 năm 2026','20/12/2026':'20/12/2026','12/20/2026':'12/20/2026','20 December 2026':'20 tháng 12 năm 2026','Chủ Nhật, ngày 20 tháng 12 năm 2026':'Chủ Nhật, ngày 20 tháng 12 năm 2026','Sun · 20 Dec':'CN · 20 Th12',
+  'Time separator':'Dấu phân cách giờ','Colon · 12:48':'Hai chấm · 12:48','Dot · 12.48':'Dấu chấm · 12.48','Space · 12 48':'Khoảng trắng · 12 48','Dash · 12-48':'Dấu gạch · 12-48','Clock position':'Vị trí đồng hồ','Centered':'Ở giữa','Upper area':'Phía trên','Lower area':'Phía dưới',
+  'Font family':'Họ phông chữ','Manrope · Modern':'Manrope · Hiện đại','Georgia · Serif':'Georgia · Có chân','System Mono':'Đơn cách hệ thống','Arial · Sans':'Arial · Không chân','Courier · Retro':'Courier · Cổ điển','Times · Classic':'Times · Truyền thống','Uploaded font':'Phông đã tải lên','Letter spacing':'Khoảng cách ký tự','Text shadow':'Bóng chữ','Upload your font':'Tải phông chữ của bạn','TTF, OTF or WOFF2 · stored locally':'TTF, OTF hoặc WOFF2 · lưu trên thiết bị','Choose file':'Chọn tệp','Personal message':'Lời nhắn riêng','Take a breath. You are right where you need to be.':'Hít thở thật sâu. Bạn đang ở đúng nơi mình cần.',
+  'Minute transition':'Hiệu ứng khi sang phút mới','A subtle glow when the minute changes':'Ánh sáng nhẹ khi phút thay đổi','Hourly chime':'Chuông báo mỗi giờ','Soft tone on the hour':'Âm báo nhẹ vào đầu mỗi giờ','Motion effects':'Hiệu ứng chuyển động','Gentle transitions and micro-animations':'Chuyển cảnh và chuyển động nhỏ dịu nhẹ','Reduced motion':'Giảm chuyển động','Respect a calmer, low-motion display':'Giảm hiệu ứng chuyển động trên giao diện','Effect intensity':'Cường độ hiệu ứng','Transition duration':'Thời lượng chuyển cảnh','Quick · 180 ms':'Nhanh · 180 ms','Balanced · 350 ms':'Cân bằng · 350 ms','Slow · 600 ms':'Chậm · 600 ms','Dreamy · 1 second':'Thư thái · 1 giây',
+  'BUILD YOUR SOUNDscape':'TẠO KHÔNG GIAN ÂM THANH','Ambient sounds':'Âm thanh thư giãn','Mix gentle layers for work, rest, or simply being here.':'Phối các lớp âm thanh dịu nhẹ để làm việc, nghỉ ngơi hoặc thư giãn.','MASTER VOLUME':'ÂM LƯỢNG TỔNG',
+  'All sounds':'Tất cả','Nature':'Thiên nhiên','Weather':'Thời tiết','Noise':'Tiếng nền','Ambience':'Không gian','Stop all sounds':'Tắt tất cả âm thanh','YOUR MIXES':'BẢN PHỐI CỦA BẠN','Saved soundscapes':'Bản phối đã lưu','＋ Save current mix':'＋ Lưu bản phối hiện tại','Your favorite mixes will appear here.':'Các bản phối yêu thích sẽ xuất hiện tại đây.',
+  'LISTEN YOUR WAY':'NGHE THEO CÁCH CỦA BẠN','Music room':'Không gian âm nhạc','Play YouTube videos and playlists without leaving your quiet space.':'Phát video và danh sách YouTube ngay trong không gian thư giãn của bạn.','YOUTUBE PLAYER':'TRÌNH PHÁT YOUTUBE','NOW PLAYING':'ĐANG PHÁT','PLAYER READY':'SẴN SÀNG PHÁT',
+  'Your listening space':'Không gian nghe nhạc của bạn','Choose a playlist or paste a YouTube link to begin.':'Chọn danh sách phát hoặc dán liên kết YouTube để bắt đầu.','Nothing playing':'Chưa có nội dung đang phát','Your music stays in this space.':'Âm nhạc sẽ phát ngay tại đây.','YouTube controls':'Điều khiển YouTube','COLLECTION':'THƯ VIỆN','Your playlists':'Danh sách phát của bạn','YouTube playlist or video URL':'Liên kết danh sách phát hoặc video YouTube','Paste a YouTube link…':'Dán liên kết YouTube…','Add':'Thêm','Supports playlist URLs, playlist IDs and video links. Videos must allow embedding.':'Hỗ trợ liên kết danh sách phát, mã danh sách và liên kết video. Video phải cho phép nhúng.',
+  'No playlists yet':'Chưa có danh sách phát','Add a YouTube playlist to start listening.':'Thêm một danh sách YouTube để bắt đầu nghe.','Hide player':'Ẩn trình phát','Show player':'Hiện trình phát','Trộn bài':'Trộn bài','Repeat':'Lặp lại','Shuffle':'Trộn ngẫu nhiên',
+  'MAKE TIME INTENTIONAL':'SỬ DỤNG THỜI GIAN CÓ CHỦ ĐÍCH','Time tools':'Công cụ thời gian','Give your minutes a purpose, then let them go.':'Chủ động dành thời gian cho điều bạn muốn làm.','COUNTDOWN':'ĐẾM NGƯỢC','Start timer':'Bắt đầu đếm','Timer running':'Đang đếm','Resume timer':'Tiếp tục đếm','Pause':'Tạm dừng','READY TO BEGIN':'SẴN SÀNG BẮT ĐẦU','SET YOUR TIME':'ĐẶT THỜI LƯỢNG','Create a timer':'Tạo bộ đếm giờ','HOURS':'GIỜ','MINUTES':'PHÚT','SECONDS':'GIÂY',
+  'Completion sound':'Âm báo khi kết thúc','Soft Bell':'Chuông nhẹ','Double Bell':'Chuông đôi','Digital Beep':'Tiếng bíp điện tử','Soft Chime':'Chuông ngân dịu','Wooden Tap':'Tiếng gõ gỗ','Gentle Ding':'Tiếng ding nhẹ','Classic Clock':'Đồng hồ cổ điển','Triple Beep':'Ba tiếng bíp','Soft Piano':'Đàn piano nhẹ','Notification Tone':'Âm báo thông tin','Once':'Một lần','Twice':'Hai lần','Three times':'Ba lần','Until stopped':'Đến khi tắt','▶ Preview':'▶ Nghe thử','Active timers':'Bộ đếm đang chạy','No active timers.':'Chưa có bộ đếm nào.','STOPWATCH':'BẤM GIỜ','Start':'Bắt đầu','Resume':'Tiếp tục','Lap':'Vòng','Your laps will appear here.':'Các vòng thời gian sẽ hiển thị tại đây.','DEEP WORK, GENTLE REST':'TẬP TRUNG SÂU, NGHỈ NGƠI NHẸ NHÀNG','FOCUS TIME':'THỜI GIAN TẬP TRUNG','LONG BREAK':'NGHỈ DÀI','SHORT BREAK':'NGHỈ NGẮN','Session running':'Phiên đang chạy','Reset':'Đặt lại','SESSION':'PHIÊN','MINUTES':'PHÚT','YOUR RHYTHM':'NHỊP ĐỘ CỦA BẠN','Session settings':'Cài đặt phiên','Focus duration':'Thời lượng tập trung','Short break':'Nghỉ ngắn','Long break':'Nghỉ dài','Sessions before long break':'Số phiên trước khi nghỉ dài','min':'phút','sessions':'phiên','Auto-start breaks':'Tự động bắt đầu giờ nghỉ','Start the next break automatically':'Tự động bắt đầu giờ nghỉ tiếp theo',
+  'BE THERE ON TIME':'ĐÚNG GIỜ MỖI KHI','Create an alarm':'Tạo báo thức','Alarm time':'Giờ báo thức','Label':'Tên báo thức','Wake up gently':'Thức dậy nhẹ nhàng','One-time date (optional)':'Ngày cụ thể (không bắt buộc)','Alarm sound':'Âm thanh báo thức','Snooze':'Báo lại sau','5 minutes':'5 phút','10 minutes':'10 phút','15 minutes':'15 phút','Off':'Tắt','Ring pattern':'Kiểu lặp chuông','Repeat until stopped':'Lặp đến khi tắt','Play once':'Phát một lần','Three rounds':'Ba lượt','＋ Save alarm':'＋ Lưu báo thức','YOUR SCHEDULE':'LỊCH CỦA BẠN','Alarms':'Báo thức','No alarms set':'Chưa có báo thức','Your reminders will live here.':'Các lời nhắc của bạn sẽ hiển thị tại đây.',
+  'PREFERENCES & PERSONAL SPACE':'TÙY CHỈNH KHÔNG GIAN CÁ NHÂN','Every detail, arranged around the way you like to live.':'Tùy chỉnh từng chi tiết theo sở thích của bạn.','Reset all settings':'Đặt lại toàn bộ cài đặt','Appearance':'Giao diện','Fonts':'Phông chữ','Background':'Hình nền','Animations':'Hiệu ứng','Alarm':'Báo thức','Profile':'Hồ sơ','Storage':'Bộ nhớ','About':'Giới thiệu','LOOK & FEEL':'GIAO DIỆN VÀ CẢM NHẬN','Set the overall feeling of your space.':'Chọn phong cách tổng thể cho không gian.','Midnight':'Đêm sâu','Deep and calm':'Trầm và yên tĩnh','Daylight':'Ban ngày','Soft and clear':'Sáng dịu và rõ ràng','Warm dusk':'Hoàng hôn ấm','Golden and gentle':'Ấm áp và nhẹ nhàng','Interface scale':'Tỷ lệ giao diện','Accent color':'Màu nhấn','Use translucent panels':'Dùng bảng trong suốt','Glass-style surfaces and blur':'Bề mặt kính và hiệu ứng làm mờ',
+  'TIME & DATE':'THỜI GIAN VÀ NGÀY THÁNG','Clock defaults':'Mặc định đồng hồ','Fine-tune the clock or open Clock Studio for more controls.':'Tinh chỉnh đồng hồ hoặc mở phòng tùy chỉnh để có thêm lựa chọn.','Open Clock Studio ↗':'Mở phòng đồng hồ ↗','Greeting text':'Lời chào','A quiet moment, {{name}}.':'Một khoảnh khắc bình yên, {{name}}.','Default timezone':'Múi giờ mặc định','TYPOGRAPHY':'KIỂU CHỮ','Fonts library':'Thư viện phông chữ','Upload a local font and use it in Clock Studio. Files remain on this device.':'Tải phông chữ lên để dùng trong phòng đồng hồ. Tệp được lưu trên thiết bị.','Add a font file':'Thêm tệp phông chữ','Browse files':'Chọn tệp','No custom fonts uploaded.':'Chưa có phông chữ tùy chỉnh.',
+  'YOUR SCENERY':'PHONG CẢNH CỦA BẠN','Background library':'Thư viện hình nền','Choose an original illustrated landscape or add your own photo.':'Chọn phong cảnh minh họa hoặc tải ảnh của riêng bạn.','Brightness':'Độ sáng','Contrast':'Độ tương phản','Saturation':'Độ bão hòa','Blur':'Độ mờ','Dark overlay':'Lớp phủ tối','Motion speed':'Tốc độ chuyển động','Very slow':'Rất chậm','Gentle':'Nhẹ nhàng','Parallax movement':'Hiệu ứng chiều sâu','Subtle depth on pointer movement':'Tạo chiều sâu nhẹ khi di chuyển con trỏ','Weather particles':'Hiệu ứng thời tiết','Rain, snow or drifting light':'Mưa, tuyết hoặc hạt sáng trôi','Auto day / night scene':'Tự đổi cảnh ngày / đêm','Use separate scenes by local time':'Dùng cảnh riêng theo giờ địa phương','Night scene':'Cảnh ban đêm','Starry night':'Đêm đầy sao','Mountain dusk':'Núi lúc chạng vạng','Pine forest':'Rừng thông','Upload your background':'Tải hình nền của bạn','JPG, PNG, WebP, SVG · stored locally':'JPG, PNG, WebP, SVG · lưu trên thiết bị','Choose image':'Chọn ảnh','Random scene':'Cảnh ngẫu nhiên','Show favorites':'Hiện mục yêu thích','Show all scenes':'Hiện tất cả phong cảnh','No favorites yet. Tap the heart on a scene to save one.':'Chưa có mục yêu thích. Nhấn hình trái tim để lưu phong cảnh.','No uploaded backgrounds yet.':'Chưa có hình nền tải lên.',
+  'MOTION DESIGN':'THIẾT KẾ CHUYỂN ĐỘNG','Keep movement calm and intentional.':'Giữ chuyển động nhẹ nhàng và có chủ đích.','Enable animations':'Bật hiệu ứng chuyển động','Transitions, glows and ambient motion':'Chuyển cảnh, ánh sáng và chuyển động nền','Minimize movement across the website':'Giảm chuyển động trên toàn website','Animation speed':'Tốc độ hiệu ứng','AUDIO PREFERENCES':'TÙY CHỌN ÂM THANH','Manage the ambient audio engine and default levels.':'Quản lý âm thanh thư giãn và mức âm lượng mặc định.','Master volume':'Âm lượng tổng','Remember active soundscape':'Ghi nhớ bản phối đang phát','Restore your last mix after reload (muted until interaction)':'Khôi phục bản phối sau khi tải lại (chỉ phát sau thao tác của bạn)','YOUTUBE':'YOUTUBE','Music preferences':'Tùy chọn âm nhạc','YouTube playback is controlled by the official iframe player.':'Âm nhạc YouTube được điều khiển bằng trình phát nhúng chính thức.','Default YouTube volume':'Âm lượng YouTube mặc định','Show compact player':'Hiện trình phát thu gọn','Keep the player controls available on the Music page':'Giữ điều khiển trình phát trong trang Âm nhạc','Open Music Room ↗':'Mở không gian âm nhạc ↗',
+  'TIME MANAGEMENT':'QUẢN LÝ THỜI GIAN','Timer defaults':'Mặc định bộ đếm giờ','Choose how countdowns and focus sessions behave.':'Chọn cách bộ đếm ngược và phiên tập trung hoạt động.','Default completion sound':'Âm báo kết thúc mặc định','Keep screen awake':'Giữ màn hình luôn bật','Request a Wake Lock while a timer runs (when supported)':'Yêu cầu giữ màn hình sáng khi bộ đếm chạy (nếu được hỗ trợ)','Open Time Tools ↗':'Mở công cụ thời gian ↗','REMINDERS':'NHẮC NHỞ','Alarm settings':'Cài đặt báo thức','Alarm volume':'Âm lượng báo thức','Show desktop notifications':'Hiện thông báo trên máy tính','Ask permission to show notifications when supported':'Xin quyền hiển thị thông báo nếu trình duyệt hỗ trợ','Enable notifications':'Bật thông báo',
+  'WHO IS HERE?':'AI ĐANG Ở ĐÂY?','Local profile':'Hồ sơ trên thiết bị','This profile belongs to this browser only. It is not an online account.':'Hồ sơ chỉ thuộc trình duyệt này, không phải tài khoản trực tuyến.','Saved on this device':'Được lưu trên thiết bị này','Display name':'Tên hiển thị','Your name':'Tên của bạn','Avatar':'Ảnh đại diện','Initial letter':'Chữ cái đầu','Leaf':'Lá cây','Moon':'Mặt trăng','Cloud':'Đám mây','Wave':'Sóng biển','Planet':'Hành tinh','Butterfly':'Bướm','Sun':'Mặt trời','Save profile':'Lưu hồ sơ','Switch to Guest':'Chuyển sang Khách','Show welcome screen again':'Xem lại màn hình chào mừng',
+  'YOUR DEVICE':'THIẾT BỊ CỦA BẠN','Storage & backup':'Lưu trữ và sao lưu','Back up your preferences and locally uploaded assets, or clear this browser\'s Relax Clock data.':'Sao lưu cài đặt và tệp đã tải lên, hoặc xóa dữ liệu Relax Clock trong trình duyệt này.','LOCAL STORAGE':'BỘ NHỚ CỤC BỘ','Checking…':'Đang kiểm tra…','Export backup (.json)':'Xuất bản sao lưu (.json)','Import backup':'Nhập bản sao lưu','Delete all local data':'Xóa toàn bộ dữ liệu cục bộ','Deleting local data clears your profile, settings, playlists, custom backgrounds and fonts from this browser. Export a backup first if you need to keep them.':'Xóa dữ liệu cục bộ sẽ xóa hồ sơ, cài đặt, danh sách phát, hình nền và phông chữ tùy chỉnh trong trình duyệt. Hãy xuất bản sao lưu trước nếu bạn muốn giữ lại.',
+  'A QUIET LITTLE PROJECT':'MỘT DỰ ÁN NHỎ BÌNH YÊN','About Relax Clock':'Giới thiệu Relax Clock','Relax Clock is a static, local-first clock and relaxation space designed to run on GitHub Pages without a paid backend.':'Relax Clock là không gian xem giờ và thư giãn chạy trực tiếp trên GitHub Pages, không cần máy chủ trả phí.','Platform':'Nền tảng','Static web · GitHub Pages':'Website tĩnh · GitHub Pages','Storage':'Lưu trữ','LocalStorage + IndexedDB':'LocalStorage + IndexedDB','Audio':'Âm thanh','Web Audio API':'Web Audio API','Music':'Âm nhạc','YouTube IFrame Player API':'YouTube IFrame Player API','Privacy':'Quyền riêng tư','No account · No backend':'Không tài khoản · Không máy chủ','Made for quieter moments.':'Dành cho những khoảnh khắc bình yên.',"YouTube playback uses the official embedded player and follows YouTube's availability, embedding, autoplay and advertising rules. Some playlists or videos may not be embeddable.":'YouTube sử dụng trình phát nhúng chính thức và tuân theo quy định về khả năng phát, nhúng, tự động phát và quảng cáo. Một số video hoặc danh sách phát có thể không cho phép nhúng.','No favorites yet. Tap the heart on a scene to save one.':'Chưa có mục yêu thích. Nhấn biểu tượng trái tim trên phong cảnh để lưu.','All ambient sounds stopped.':'Đã tắt tất cả âm thanh thư giãn.','Choose a TTF, OTF, WOFF or WOFF2 font.':'Hãy chọn phông chữ TTF, OTF, WOFF hoặc WOFF2.','Font files must be smaller than 8 MB.':'Tệp phông chữ phải nhỏ hơn 8 MB.','Custom font added to your local library.':'Đã thêm phông chữ vào thư viện trên thiết bị.','Could not save the font.':'Không thể lưu phông chữ.','Background added to your local library.':'Đã thêm hình nền vào thư viện trên thiết bị.','Could not upload background.':'Không thể tải hình nền lên.','Soundscape saved.':'Đã lưu bản phối âm thanh.','Turn on at least one sound before saving a mix.':'Hãy bật ít nhất một âm thanh trước khi lưu bản phối.','Alarm saved. Keep Relax Clock open for it to be checked.':'Đã lưu báo thức. Hãy giữ Relax Clock mở để kiểm tra báo thức.','Choose an alarm time.':'Hãy chọn giờ báo thức.','Choose a future date and time.':'Hãy chọn ngày và giờ trong tương lai.','Enter a timer duration greater than zero.':'Hãy nhập thời lượng lớn hơn 0.','This browser does not support desktop notifications.':'Trình duyệt này không hỗ trợ thông báo trên máy tính.','Desktop notifications enabled.':'Đã bật thông báo trên máy tính.','Notification permission was not granted.':'Bạn chưa cấp quyền gửi thông báo.','Local profile saved.':'Đã lưu hồ sơ trên thiết bị.','You are now using the Guest profile.':'Bạn đang sử dụng hồ sơ Khách.','Backup exported. Keep it somewhere safe.':'Đã xuất bản sao lưu. Hãy lưu ở nơi an toàn.','Could not export backup.':'Không thể xuất bản sao lưu.','Backup imported. Reloading your space…':'Đã nhập bản sao lưu. Đang tải lại giao diện…','The backup file is invalid.':'Tệp sao lưu không hợp lệ.','Clock style restored to defaults.':'Đã khôi phục kiểu đồng hồ mặc định.','All ambient sounds stopped.':'Đã tắt tất cả âm thanh thư giãn.','Font removed from this device.':'Đã xóa phông chữ khỏi thiết bị.','Background removed.':'Đã xóa hình nền.','Playing':'Đang phát','PLAYLIST':'DANH SÁCH PHÁT','Single video':'Một video','Only this browser':'Chỉ trình duyệt này','estimated locally':'ước tính trong thiết bị' ,'YOUR TIME · YOUR SPACE':'THỜI GIAN CỦA BẠN · KHÔNG GIAN CỦA BẠN','TIME TO CHECK IN':'ĐÃ ĐẾN GIỜ','Timer complete':'Bộ đếm đã kết thúc','Your time is up.':'Đã hết thời gian.','Stop sound':'Tắt chuông','Snooze 5 min':'Báo lại sau 5 phút',
+  'ALL SOUNDS':'TẤT CẢ ÂM THANH','PLAYLIST':'DANH SÁCH PHÁT','VIDEO':'VIDEO','NOW PLAYING':'ĐANG PHÁT','PLAYBACK ERROR':'LỖI PHÁT','LOADING':'ĐANG TẢI','BUFFERING':'ĐANG ĐỆM','PAUSED':'ĐÃ TẠM DỪNG','READY TO PLAY':'SẴN SÀNG PHÁT','No favorites yet.':'Chưa có mục yêu thích.','No uploaded backgrounds yet.':'Chưa có hình nền tải lên.','Done':'Hoàn tất','Paused':'Đã tạm dừng','Counting down':'Đang đếm ngược','Time complete':'Đã hết giờ','Lap':'Vòng','Once':'Một lần','Snoozed':'Đã báo lại','Sun':'CN','Mon':'T2','Tue':'T3','Wed':'T4','Thu':'T5','Fri':'T6','Sat':'T7',
+  'Almost everything will work again if you unplug it for a few minutes, including you.':'Hầu hết mọi thứ sẽ hoạt động trở lại nếu bạn tạm ngắt kết nối vài phút, kể cả chính bạn.',
+  'Ambient layers use procedural Web Audio synthesis. Your browser must be unlocked by a user gesture before audio can start.':'Âm thanh thư giãn được tổng hợp trực tiếp bằng Web Audio. Bạn cần chạm hoặc nhấn một lần để cho phép trình duyệt phát âm thanh.',
+  'Alarms are checked while this page is open. Browser and device power-saving can delay them.':'Báo thức được kiểm tra khi trang này đang mở. Chế độ tiết kiệm pin hoặc trình duyệt có thể làm báo thức trễ.',
+  "Back up your preferences and locally uploaded assets, or clear this browser's Relax Clock data.":'Sao lưu cài đặt và tệp đã tải lên, hoặc xóa dữ liệu Relax Clock trong trình duyệt này.',
+  'YouTube is a trademark of Google LLC. This project is not affiliated with or endorsed by YouTube. Ambient sound layers are synthesized in-browser; original SVG landscape artwork is included in this project.':'YouTube là nhãn hiệu của Google LLC. Dự án này không liên kết hoặc được YouTube chứng thực. Âm thanh thư giãn được tổng hợp trong trình duyệt; phong cảnh SVG gốc được cung cấp kèm dự án.',
+  '🌿 Leaf':'🌿 Lá cây','🌙 Moon':'🌙 Mặt trăng','☁️ Cloud':'☁️ Đám mây','🌊 Wave':'🌊 Sóng biển','🪐 Planet':'🪐 Hành tinh','🦋 Butterfly':'🦋 Bươm bướm','☀️ Sun':'☀️ Mặt trời','All':'Cả danh sách','relax':'thư giãn','relax.':'thư giãn.','COUNTDOWN':'ĐẾM NGƯỢC','Midnight':'Nửa đêm','Deep and calm':'Trầm và yên tĩnh','Daylight':'Ánh sáng ban ngày','Soft and clear':'Dịu nhẹ và trong trẻo','Warm dusk':'Hoàng hôn ấm áp','Golden and gentle':'Ấm áp và nhẹ nhàng','Interface scale':'Tỷ lệ giao diện','Accent color':'Màu nhấn','Use translucent panels':'Sử dụng bảng điều khiển trong suốt','Glass-style surfaces and blur':'Hiệu ứng kính mờ và làm nhòe','Keep screen awake':'Giữ màn hình luôn sáng','Request a Wake Lock while a timer runs (when supported)':'Yêu cầu giữ màn hình sáng khi bộ đếm chạy (nếu được hỗ trợ)','Show welcome screen again':'Hiện lại màn hình chào mừng','Initial letter':'Chữ cái đầu tiên','Display name':'Tên hiển thị','Avatar':'Ảnh đại diện','Save profile':'Lưu hồ sơ','Switch to Guest':'Chuyển sang chế độ Khách','No custom fonts uploaded.':'Chưa có phông chữ tùy chỉnh nào.','No uploaded backgrounds yet.':'Chưa có hình nền nào được tải lên.','Off':'Tắt','Auto':'Tự động','One-time date (optional)':'Ngày cụ thể (không bắt buộc)','Alarm time':'Giờ báo thức','Label':'Tên báo thức','Ring pattern':'Kiểu chuông','Repeat until stopped':'Lặp lại đến khi tắt','Play once':'Phát một lần','Three rounds':'Ba lượt','5 minutes':'5 phút','10 minutes':'10 phút','15 minutes':'15 phút','No alarms set':'Chưa có báo thức nào','Your reminders will live here.':'Các lời nhắc của bạn sẽ hiển thị tại đây.','Active timers':'Bộ đếm đang chạy','No active timers.':'Chưa có bộ đếm nào đang chạy.','Completion sound':'Âm báo khi kết thúc','Until stopped':'Đến khi tắt','Your laps will appear here.':'Các vòng thời gian sẽ hiển thị tại đây.','Create an alarm':'Tạo báo thức','Create a timer':'Tạo bộ đếm giờ','Start focus':'Bắt đầu tập trung','Session settings':'Cài đặt phiên','Focus duration':'Thời lượng tập trung','Short break':'Nghỉ ngắn','Long break':'Nghỉ dài','Sessions before long break':'Số phiên trước khi nghỉ dài','Auto-start breaks':'Tự động bắt đầu giờ nghỉ','Start the next break automatically':'Tự động bắt đầu giờ nghỉ tiếp theo','Default timezone':'Múi giờ mặc định','Greeting text':'Lời chào','Device local':'Theo thiết bị','System Mono':'Phông đơn cách hệ thống','Uploaded font':'Phông chữ đã tải lên','Text shadow':'Bóng chữ','Personal message':'Lời nhắn riêng','Minute transition':'Hiệu ứng khi sang phút mới','A subtle glow when the minute changes':'Ánh sáng nhẹ khi phút thay đổi','Hourly chime':'Chuông báo mỗi giờ','Soft tone on the hour':'Âm báo nhẹ vào đầu mỗi giờ','Motion effects':'Hiệu ứng chuyển động','Gentle transitions and micro-animations':'Chuyển cảnh và hiệu ứng nhỏ nhẹ nhàng','Respect a calmer, low-motion display':'Giảm chuyển động để giao diện dịu mắt hơn','Effect intensity':'Cường độ hiệu ứng','Transition duration':'Thời lượng chuyển cảnh','All sounds':'Tất cả âm thanh','Nature':'Thiên nhiên','Weather':'Thời tiết','Noise':'Tiếng nền','Ambience':'Không gian','Stop all sounds':'Tắt tất cả âm thanh','Saved soundscapes':'Bản phối đã lưu','Your favorite mixes will appear here.':'Các bản phối yêu thích của bạn sẽ hiển thị tại đây.','YouTube playlist or video URL':'Đường dẫn danh sách phát hoặc video YouTube','Supports playlist URLs, playlist IDs and video links. Videos must allow embedding.':'Hỗ trợ đường dẫn danh sách phát, mã danh sách phát và video. Video phải cho phép nhúng.','No playlists yet':'Chưa có danh sách phát nào','Add a YouTube playlist to start listening.':'Thêm danh sách phát YouTube để bắt đầu nghe.','Your music stays in this space.':'Âm nhạc sẽ phát ngay trong không gian này.','Nothing playing':'Chưa có nội dung đang phát','Your listening space':'Không gian nghe nhạc của bạn','Play YouTube videos and playlists without leaving your quiet space.':'Nghe video và danh sách phát YouTube ngay trong không gian thư giãn.','Repeat':'Lặp lại','Once':'Một lần','Twice':'Hai lần','Three times':'Ba lần','Soft Bell':'Chuông nhẹ','Double Bell':'Chuông đôi','Digital Beep':'Tiếng bíp điện tử','Soft Chime':'Chuông ngân dịu','Wooden Tap':'Tiếng gõ gỗ','Gentle Ding':'Tiếng ding nhẹ','Classic Clock':'Đồng hồ cổ điển','Triple Beep':'Ba tiếng bíp','Soft Piano':'Piano nhẹ','Notification Tone':'Âm báo thông tin','A quiet moment, Guest.':'Một khoảnh khắc bình yên, Khách.','Take a breath. You are right where you need to be.':'Hít thở thật sâu. Bạn đang ở đúng nơi mình cần.','Set the mood':'Chọn không gian thư giãn','Find your flow':'Tìm nhịp tập trung','Clock studio':'Phòng tùy chỉnh đồng hồ','Shape the way time appears in your space.':'Tùy chỉnh cách thời gian hiển thị trong không gian của bạn.','Reset clock style':'Đặt lại kiểu đồng hồ','Every detail, arranged around the way you like to live.':'Mọi chi tiết đều được sắp xếp theo sở thích của bạn.','Set the overall feeling of your space.':'Tùy chỉnh cảm nhận chung của không gian.','Keep movement calm and intentional.':'Giữ chuyển động nhẹ nhàng và có chủ đích.','Manage the ambient audio engine and default levels.':'Quản lý âm thanh thư giãn và mức âm lượng mặc định.','Choose how countdowns and focus sessions behave.':'Thiết lập cách bộ đếm và phiên tập trung hoạt động.','This profile belongs to this browser only. It is not an online account.':'Hồ sơ này chỉ lưu trên trình duyệt hiện tại, không phải tài khoản trực tuyến.','Saved on this device':'Đã lưu trên thiết bị này','Deleting local data clears your profile, settings, playlists, custom backgrounds and fonts from this browser. Export a backup first if you need to keep them.':'Xóa dữ liệu cục bộ sẽ xóa hồ sơ, cài đặt, danh sách phát, hình nền và phông chữ tùy chỉnh khỏi trình duyệt. Hãy xuất bản sao lưu trước nếu bạn muốn giữ lại.','Focus session complete':'Hoàn thành phiên tập trung','Break complete':'Đã hết giờ nghỉ','Session complete':'Đã hoàn thành phiên','Your break is over. Ready when you are.':'Đã hết giờ nghỉ. Sẵn sàng quay lại chưa?','Back to focus.':'Quay lại tập trung.','Break time. Breathe easy.':'Đến giờ nghỉ. Hãy hít thở thật nhẹ nhàng.','FOCUS IN PROGRESS':'ĐANG TẬP TRUNG','BREAK IN PROGRESS':'ĐANG NGHỈ','No active timers.':'Chưa có bộ đếm nào đang chạy.','No alarms set':'Chưa có báo thức nào','Your reminders will live here.':'Các lời nhắc của bạn sẽ hiển thị tại đây.','Alarm deleted.':'Đã xóa báo thức.','Timer deleted.':'Đã xóa bộ đếm.','Alarm':'Báo thức','Snooze':'Báo lại','Stopwatch':'Bấm giờ','Now playing':'Đang phát','YouTube':'YouTube','Search':'Tìm kiếm','Cancel':'Hủy','Save':'Lưu','Delete':'Xóa','Close':'Đóng','Open':'Mở','Off':'Tắt','On':'Bật','Default':'Mặc định','Auto':'Tự động','General':'Chung','Appearance':'Giao diện','Background':'Hình nền','Animations':'Hiệu ứng chuyển động','Fonts':'Phông chữ','Sounds':'Âm thanh','Profile':'Hồ sơ','About':'Giới thiệu','Export':'Xuất','Import':'Nhập','Reset all':'Đặt lại tất cả','html':'html','TIME COMPLETE':'ĐÃ HẾT GIỜ','COUNTING DOWN':'ĐANG ĐẾM NGƯỢC','PAUSED':'ĐÃ TẠM DỪNG','You can snooze this reminder.':'Bạn có thể báo lại lời nhắc này.','Time for your reminder.':'Đã đến giờ thực hiện lời nhắc.','Upload a font first in Clock Studio or Settings.':'Hãy tải phông chữ trong phòng đồng hồ hoặc phần Cài đặt trước.','The font was saved, but this browser could not load it.':'Phông chữ đã được lưu nhưng trình duyệt này không thể tải phông chữ.','Could not add this YouTube link.':'Không thể thêm liên kết YouTube này.','FONT':'PHÔNG CHỮ','IMAGE':'HÌNH ẢNH','No sounds playing':'Chưa có âm thanh nào đang phát','Your last sound mix is remembered. Tap a sound to resume it.':'Bản phối âm thanh trước đó đã được ghi nhớ. Hãy nhấn vào một âm thanh để phát lại.','Relax Clock could not initialize: ':'Không thể khởi tạo Relax Clock: '
+};
+
+function translateVietnameseText(value) {
+  let result = String(value);
+  if (Object.prototype.hasOwnProperty.call(VI_TRANSLATIONS, result)) return VI_TRANSLATIONS[result];
+  const patterns = [
+    [/^Playing (.+)\.$/i, 'Đang phát bản phối "$1".'],
+    [/^Welcome(?:, (.+))?\. Take your time\.$/i, 'Chào mừng$1. Hãy tận hưởng khoảng thời gian thư giãn.'],
+    [/^Session (\d+) is complete\. Give yourself a gentle break\.$/i, 'Phiên thứ $1 đã hoàn thành. Hãy dành thời gian nghỉ ngơi.'],
+    [/^Lap (\d+)$/i, 'Vòng $1'],
+    [/^Bài (\d+)$/i, 'Bài $1'],
+    [/^Alarm deleted\.$/i, 'Đã xóa báo thức.'],
+    [/^(.+) has finished\.$/i, '$1 đã kết thúc.'],
+    [/^Alarm (.+)$/i, 'Báo thức $1'],
+    [/^Alarm snoozed for (\d+) minutes?\.$/i, 'Đã báo lại sau $1 phút.'],
+    [/^Snooze (\d+) min$/i, 'Báo lại sau $1 phút'],
+    [/^(\d+) sound layers? playing$/i, 'Đang phát $1 lớp âm thanh'],
+    [/^SESSION (\d+) · (\d+) MINUTES$/i, 'PHIÊN $1 · $2 PHÚT'],
+    [/^(\d+) min focus · (\d+) min rest$/i, '$1 phút tập trung · $2 phút nghỉ'],
+    [/^It is (\d{2}:\d{2})\. (.+)$/i, 'Bây giờ là $1. $2'],
+    [/^(.+) has finished\. Take a moment to reset\.$/i, '$1 đã kết thúc. Hãy dành chút thời gian nghỉ ngơi.']
+  ];
+  for (const [pattern, replacement] of patterns) {
+    if (pattern.test(result)) return result.replace(pattern, replacement);
+  }
+  for (const [source, translated] of Object.entries(VI_TRANSLATIONS).sort((a, b) => b[0].length - a[0].length)) {
+    if (source.length >= 9 && result.includes(source)) result = result.replaceAll(source, translated);
+  }
+  return result;
+}
+
+function applyVietnameseInterface() {
+  const translateTree = root => {
+    if (root.nodeType === Node.TEXT_NODE) {
+      const next = translateVietnameseText(root.nodeValue); if (next !== root.nodeValue) root.nodeValue = next;
+      return;
+    }
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (!['SCRIPT', 'STYLE', 'NOSCRIPT'].includes(node.parentElement?.tagName)) nodes.push(node);
+    }
+    nodes.forEach(node => { const next = translateVietnameseText(node.nodeValue); if (next !== node.nodeValue) node.nodeValue = next; });
+    if (root.nodeType === Node.ELEMENT_NODE) {
+      for (const attr of ['placeholder', 'title', 'aria-label']) {
+        if (root.hasAttribute?.(attr)) {
+          const value = root.getAttribute(attr); const translated = translateVietnameseText(value);
+          if (translated !== value) root.setAttribute(attr, translated);
+        }
+      }
+    }
+    if (root.querySelectorAll) root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(element => {
+      for (const attr of ['placeholder', 'title', 'aria-label']) if (element.hasAttribute(attr)) {
+        const value = element.getAttribute(attr); const translated = translateVietnameseText(value);
+        if (translated !== value) element.setAttribute(attr, translated);
+      }
+    });
+  };
+  document.documentElement.lang = 'vi';
+  document.title = 'Relax Clock — Không gian thư giãn';
+  translateTree(document.body);
+  const observer = new MutationObserver(records => records.forEach(record => {
+    if (record.type === 'characterData') {
+      const node = record.target; const translated = translateVietnameseText(node.nodeValue);
+      if (translated !== node.nodeValue) node.nodeValue = translated;
+    } else {
+      record.addedNodes?.forEach(node => { if (node.nodeType === Node.ELEMENT_NODE || node.nodeType === Node.TEXT_NODE) translateTree(node); });
+      if (record.type === 'attributes') translateTree(record.target);
+    }
+  }));
+  observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'title', 'aria-label'] });
+  window.__relaxVietnameseObserver = observer;
+}
+
 const storage = new StorageManager();
 await storage.init();
 let settings = storage.loadSettings();
@@ -86,12 +207,31 @@ function showPage(name) {
   $$('.page').forEach(element => element.classList.toggle('active', element.id === `page-${page}`));
   $$('[data-nav]').forEach(element => element.classList.toggle('active', element.dataset.nav === page));
   const title = document.getElementById('currentPageTitle');
-  if (title) title.textContent = page.charAt(0).toUpperCase() + page.slice(1);
+  if (title) title.textContent = ({ home: 'Trang chủ', clock: 'Đồng hồ', sounds: 'Âm thanh', music: 'Âm nhạc', timer: 'Công cụ thời gian', settings: 'Cài đặt' })[page];
   $('#sidebar')?.classList.remove('mobile-open');
   if (page === 'clock') clockEngine.setSettings();
   if (page === 'sounds') renderSoundCards();
   if (page === 'settings') updateStorageEstimate();
   window.location.hash = page;
+}
+
+function openClockFullscreen() {
+  const overlay = $('#clockFullscreen');
+  if (!overlay) return;
+  overlay.hidden = false;
+  document.body.classList.add('clock-is-fullscreen');
+  clockEngine?.tick();
+  const request = overlay.requestFullscreen?.();
+  if (request?.catch) request.catch(() => {});
+  $('#toggleFullscreen')?.setAttribute('aria-pressed', 'true');
+}
+
+function closeClockFullscreen() {
+  const overlay = $('#clockFullscreen');
+  if (document.fullscreenElement === overlay) document.exitFullscreen?.().catch?.(() => {});
+  if (overlay) overlay.hidden = true;
+  document.body.classList.remove('clock-is-fullscreen');
+  $('#toggleFullscreen')?.setAttribute('aria-pressed', 'false');
 }
 
 function showSettingsTab(name) {
@@ -426,6 +566,7 @@ function renderYouTubeStatus(status) {
 function renderPlaylists() {
   const list = $('#playlistList'); if (!list) return;
   const playlists = settings.music.playlists || [];
+  youtubeManager?.setCollection(playlists);
   $('#playlistCount').textContent = String(playlists.length);
   if (!playlists.length) {
     list.innerHTML = '<div class="empty-state"><span>♫</span><strong>No playlists yet</strong><small>Add a YouTube playlist to start listening.</small></div>';
@@ -442,6 +583,39 @@ function renderPlaylists() {
   }));
 }
 
+function renderMusicModes() {
+  const shuffle = $('#youtubeShuffle');
+  const repeat = $('#youtubeRepeat');
+  if (shuffle) {
+    shuffle.classList.toggle('active', Boolean(youtubeManager?.shuffleEnabled));
+    shuffle.setAttribute('aria-pressed', String(Boolean(youtubeManager?.shuffleEnabled)));
+    shuffle.title = 'Trộn bài';
+    shuffle.setAttribute('aria-label', 'Trộn bài');
+  }
+  if (repeat) {
+    const mode = youtubeManager?.repeatMode || 'off';
+    const label = mode === 'one' ? 'Lặp một bài' : mode === 'all' ? 'Lặp toàn bộ' : 'Không lặp';
+    repeat.classList.toggle('active', mode !== 'off');
+    repeat.setAttribute('aria-pressed', String(mode !== 'off'));
+    repeat.title = label;
+    repeat.setAttribute('aria-label', label);
+    repeat.innerHTML = mode === 'one' ? '↻<small>1</small>' : mode === 'all' ? '↻<small>All</small>' : '↻<small>Tắt</small>';
+  }
+}
+
+function renderYouTubeQueue(queue = { items: [], index: 0 }) {
+  const list = $('#youtubeQueue');
+  const count = $('#youtubeQueueCount');
+  if (!list) return;
+  const items = queue.items || [];
+  if (count) count.textContent = `${items.length} bài`;
+  if (!items.length) {
+    list.innerHTML = '<p class="empty-note">Danh sách bài sẽ hiện ở đây khi bạn phát playlist.</p>';
+    return;
+  }
+  list.innerHTML = items.map((item, index) => `<button type="button" class="youtube-queue-item ${index === queue.index ? 'current' : ''}" data-play-queue="${index}" aria-current="${index === queue.index ? 'true' : 'false'}"><span class="queue-index">${String(index + 1).padStart(2, '0')}</span><span class="queue-title"><strong>${escapeHTML(item.title || `Bài ${index + 1}`)}</strong><small>${escapeHTML(item.id)}</small></span><span class="queue-state">${index === queue.index ? 'ĐANG PHÁT' : '▶'}</span></button>`).join('');
+}
+
 function initMusicUI() {
   $('#youtubeVolume').value = settings.music.volume;
   $('#youtubeVolumeValue').textContent = `${settings.music.volume}%`;
@@ -449,6 +623,20 @@ function initMusicUI() {
   $('#defaultYoutubeVolumeValue').textContent = `${settings.music.volume}%`;
   $('#compactPlayer').checked = settings.music.compact !== false;
   youtubeManager.setVolume(settings.music.volume);
+  youtubeManager.setCollection(settings.music.playlists || []);
+  youtubeManager.setShuffle(Boolean(settings.music.shuffle));
+  youtubeManager.setRepeat(settings.music.repeat || 'off');
+  renderMusicModes();
+  $('#youtubeShuffle')?.addEventListener('click', () => {
+    settings.music.shuffle = youtubeManager.setShuffle(!youtubeManager.shuffleEnabled);
+    persist(); renderMusicModes(); toast(settings.music.shuffle ? 'Đã bật trộn bài.' : 'Đã tắt trộn bài.');
+  });
+  $('#youtubeRepeat')?.addEventListener('click', () => {
+    const next = ({ off: 'all', all: 'one', one: 'off' })[youtubeManager.repeatMode] || 'off';
+    settings.music.repeat = youtubeManager.setRepeat(next);
+    persist(); renderMusicModes();
+    toast(next === 'off' ? 'Đã tắt lặp lại.' : next === 'all' ? 'Sẽ lặp lại toàn bộ danh sách.' : 'Sẽ lặp lại bài hiện tại.');
+  });
   $('#playlistForm')?.addEventListener('submit', async event => {
     event.preventDefault();
     const input = $('#playlistInput');
@@ -462,6 +650,7 @@ function initMusicUI() {
   $('#youtubePlay')?.addEventListener('click', () => youtubeManager.togglePlay());
   $('#youtubeNext')?.addEventListener('click', () => youtubeManager.next());
   $('#youtubePrev')?.addEventListener('click', () => youtubeManager.previous());
+  $('#youtubeQueue')?.addEventListener('click', event => { const button = event.target.closest('[data-play-queue]'); if (button) youtubeManager.playVideoAt(Number(button.dataset.playQueue)); });
   $('#youtubeMute')?.addEventListener('click', () => {
     const muted = youtubeManager.toggleMute(); $('#youtubeMute').textContent = muted ? '◌' : '◖';
   });
@@ -490,29 +679,29 @@ function renderTimeTools(snapshot = timerEngine.snapshot()) {
     const progress = timer ? 1 - current / timer.durationMs : 0;
     ring.style.strokeDashoffset = String(603 - Math.min(1, Math.max(0, progress)) * 603);
   }
-  $('#timerStart').textContent = timer?.running ? 'Timer running' : timer && !timer.completed ? 'Resume timer' : 'Start timer';
+  $('#timerStart').textContent = timer?.running ? 'Đang đếm' : timer && !timer.completed ? 'Tiếp tục đếm' : 'Bắt đầu đếm';
   $('#timerPause').disabled = !timer?.running;
   $('#timerStart').disabled = Boolean(timer?.running);
-  $('#timerState').textContent = timer?.completed ? 'TIME COMPLETE' : timer?.running ? 'COUNTING DOWN' : timer ? 'PAUSED' : 'READY TO BEGIN';
+  $('#timerState').textContent = timer?.completed ? 'ĐÃ HẾT GIỜ' : timer?.running ? 'ĐANG ĐẾM NGƯỢC' : timer ? 'ĐÃ TẠM DỪNG' : 'SẴN SÀNG BẮT ĐẦU';
   const list = $('#activeTimerList');
   const active = snapshot.timers.filter(item => !item.completed);
   $('#activeTimerCount').textContent = String(active.length);
-  if (list) list.innerHTML = snapshot.timers.length ? snapshot.timers.map(item => `<div class="active-timer-item"><span>${escapeHTML(item.label)}</span><strong>${formatDuration(item.displayRemainingMs)}</strong><div>${item.completed ? '<span class="muted-copy">Done</span>' : item.running ? `<button type="button" data-pause-timer="${item.id}" aria-label="Tạm dừng">Ⅱ</button>` : `<button type="button" data-resume-timer="${item.id}" aria-label="Tiếp tục">▶</button>`}<button type="button" data-delete-timer="${item.id}" aria-label="Xóa">×</button></div></div>`).join('') : '<p class="empty-note">No active timers.</p>';
+  if (list) list.innerHTML = snapshot.timers.length ? snapshot.timers.map(item => `<div class="active-timer-item"><span>${escapeHTML(item.label)}</span><strong>${formatDuration(item.displayRemainingMs)}</strong><div>${item.completed ? '<span class="muted-copy">Hoàn tất</span>' : item.running ? `<button type="button" data-pause-timer="${item.id}" aria-label="Tạm dừng">Ⅱ</button>` : `<button type="button" data-resume-timer="${item.id}" aria-label="Tiếp tục">▶</button>`}<button type="button" data-delete-timer="${item.id}" aria-label="Xóa">×</button></div></div>`).join('') : '<p class="empty-note">Chưa có bộ đếm nào đang chạy.</p>';
   $$('[data-pause-timer]').forEach(button => button.addEventListener('click', () => timerEngine.pauseTimer(button.dataset.pauseTimer)));
   $$('[data-resume-timer]').forEach(button => button.addEventListener('click', () => timerEngine.resumeTimer(button.dataset.resumeTimer)));
   $$('[data-delete-timer]').forEach(button => button.addEventListener('click', () => { if (mainTimerId === button.dataset.deleteTimer) mainTimerId = null; timerEngine.removeTimer(button.dataset.deleteTimer); }));
 
   const watch = snapshot.stopwatch;
   $('#stopwatchDisplay').textContent = formatDuration(watch.displayElapsedMs, true);
-  $('#stopwatchStart').textContent = watch.running ? 'Pause' : watch.displayElapsedMs ? 'Resume' : 'Start';
+  $('#stopwatchStart').textContent = watch.running ? 'Tạm dừng' : watch.displayElapsedMs ? 'Tiếp tục' : 'Bắt đầu';
   $('#stopwatchStart').disabled = false;
   $('#stopwatchLap').disabled = !watch.running;
-  $('#lapList').innerHTML = watch.laps.length ? watch.laps.map((lap, index) => `<div class="lap-row"><span>Lap ${watch.laps.length - index}</span><span>${formatDuration(lap.elapsedMs, true)}</span><span>+${formatDuration(lap.splitMs, true)}</span></div>`).join('') : '<p class="empty-note">Your laps will appear here.</p>';
+  $('#lapList').innerHTML = watch.laps.length ? watch.laps.map((lap, index) => `<div class="lap-row"><span>Vòng ${watch.laps.length - index}</span><span>${formatDuration(lap.elapsedMs, true)}</span><span>+${formatDuration(lap.splitMs, true)}</span></div>`).join('') : '<p class="empty-note">Các vòng thời gian sẽ hiển thị tại đây.</p>';
 
   const p = snapshot.pomodoro;
   $('#pomodoroDisplay').textContent = formatDuration(p.displayRemainingMs);
-  $('#pomodoroMode').textContent = p.mode === 'focus' ? 'FOCUS TIME' : p.mode === 'long' ? 'LONG BREAK' : 'SHORT BREAK';
-  $('#pomodoroStart').textContent = p.running ? 'Session running' : 'Start';
+  $('#pomodoroMode').textContent = p.mode === 'focus' ? 'THỜI GIAN TẬP TRUNG' : p.mode === 'long' ? 'NGHỈ DÀI' : 'NGHỈ NGẮN';
+  $('#pomodoroStart').textContent = p.running ? 'Phiên đang chạy' : 'Bắt đầu';
   $('#pomodoroStart').disabled = p.running;
   $('#pomodoroPause').disabled = !p.running;
   $('#pomodoroProgress').style.width = `${Math.max(0, Math.min(100, (1 - p.displayRemainingMs / p.durationMs) * 100))}%`;
@@ -583,9 +772,11 @@ function initTimerUI() {
       const seconds = Math.max(0, Math.min(59, Number($('#timerSeconds').value) || 0));
       const duration = (hours * 3600 + minutes * 60 + seconds) * 1000;
       if (!duration) { toast('Enter a timer duration greater than zero.', 'error'); return; }
-      const timerId = timerEngine.addTimer(duration, 'Countdown', $('#timerChime').value);
+      const timerId = timerEngine.addTimer(duration, 'Bộ đếm chính', $('#timerChime').value);
+      mainTimerId = timerId;
       const timerRecord = timerEngine.timers.get(timerId);
       if (timerRecord) timerRecord.repeat = $('#timerChimeRepeat').value;
+      renderTimeTools();
     }
     requestWakeLock();
   });
@@ -774,6 +965,12 @@ async function updateStorageEstimate() {
 }
 
 function initNavigation() {
+  $('#toggleFullscreen')?.addEventListener('click', openClockFullscreen);
+  $('#exitClockFullscreen')?.addEventListener('click', closeClockFullscreen);
+  document.addEventListener('fullscreenchange', () => {
+    if (document.fullscreenElement !== $('#clockFullscreen') && !$('#clockFullscreen')?.hidden) closeClockFullscreen();
+  });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && !$('#clockFullscreen')?.hidden) closeClockFullscreen(); });
   document.addEventListener('click', event => {
     const target = event.target.closest('[data-nav]');
     if (target) { event.preventDefault(); showPage(target.dataset.nav); }
@@ -787,12 +984,6 @@ function initNavigation() {
   $('#profileShortcut')?.addEventListener('click', () => { showPage('settings'); showSettingsTab('profile'); });
   $('#topProfile')?.addEventListener('click', () => { showPage('settings'); showSettingsTab('profile'); });
   $('#quickSettings')?.addEventListener('click', () => { showPage('settings'); showSettingsTab('appearance'); });
-  $('#toggleFullscreen')?.addEventListener('click', async () => {
-    try {
-      if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
-      else await document.exitFullscreen();
-    } catch { toast('Fullscreen is not available here.', 'error'); }
-  });
   $('#mobileMenu')?.addEventListener('click', () => $('#sidebar').classList.toggle('mobile-open'));
   document.addEventListener('click', event => {
     const sidebar = $('#sidebar');
@@ -855,7 +1046,7 @@ async function init() {
     onPomodoroPhase: mode => toast(mode === 'focus' ? 'Back to focus.' : 'Break time. Breathe easy.'),
     onAlarm: alarm => {
       audioManager.playChime(alarm.sound || 'soft-bell', { volume: settings.alarm.volume, repeat: alarm.repeat === 'loop' ? 1 : Number(alarm.repeat || 3), loop: alarm.repeat === 'loop', gap: 850 }).catch(error => toast(error.message, 'error'));
-      showAlert({ title: alarm.name || 'Alarm', message: `It is ${alarm.time}. ${alarm.snooze ? 'You can snooze this reminder.' : 'Time for your reminder.'}`, kind: 'alarm', id: alarm.id, snoozeMinutes: alarm.snooze || 0 });
+      showAlert({ title: alarm.name || 'Alarm', message: `Bây giờ là ${alarm.time}. ${alarm.snooze ? 'Bạn có thể báo lại lời nhắc này.' : 'Đã đến giờ thực hiện lời nhắc.'}`, kind: 'alarm', id: alarm.id, snoozeMinutes: alarm.snooze || 0 });
     },
     onAlarmsChanged: alarms => { settings.timer.alarms = alarms; persist(); renderAlarms(); }
   });
@@ -877,8 +1068,11 @@ async function init() {
   });
   clockEngine.addTarget($('#clockMount'), 'home');
   clockEngine.addTarget($('#clockPreviewMount'), 'preview');
+  clockEngine.addTarget($('#clockFullscreenMount'), 'fullscreen');
   youtubeManager = new YouTubeManager({
     onStatus: renderYouTubeStatus,
+    onQueue: queue => renderYouTubeQueue(queue),
+    onMode: () => renderMusicModes(),
     onVideo: ({ title, subtitle, url }) => {
       $('#youtubeTitle').textContent = title || 'Now playing'; $('#youtubeSubTitle').textContent = subtitle || 'YouTube';
       $('#openYoutube').disabled = !url;
@@ -893,6 +1087,7 @@ async function init() {
   initNavigation(); initWelcome(); initClockControls(); initBackgroundControls();
   applyBackgroundSettings(); initSoundUI(); initMusicUI(); initTimerUI(); initSettingsUI();
   await loadSavedFonts();
+  applyVietnameseInterface();
   clockEngine.start(); timerEngine.start();
   setInterval(() => backgroundManager.apply(settings.background, profile.name), 60_000);
   renderTimeTools(); renderAlarms(); refreshAudioUI();

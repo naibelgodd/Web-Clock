@@ -1,22 +1,22 @@
 export const SOUND_LIBRARY = [
-  { id: 'rain', name: 'Soft rain', icon: '☂', category: 'weather', description: 'Gentle rainfall on a quiet evening.' },
-  { id: 'heavy-rain', name: 'Heavy rain', icon: '🌧', category: 'weather', description: 'A fuller, steady wash of rainfall.' },
-  { id: 'rain-window', name: 'Rain on glass', icon: '▥', category: 'weather', description: 'Soft, bright droplets against a window.' },
-  { id: 'thunder', name: 'Distant thunder', icon: 'ϟ', category: 'weather', description: 'Low rolling rumbles in the distance.' },
-  { id: 'stream', name: 'Forest stream', icon: '≈', category: 'nature', description: 'A smooth, flowing water texture.' },
-  { id: 'waterfall', name: 'Waterfall', icon: '▤', category: 'nature', description: 'Broad rushing water with a soft edge.' },
-  { id: 'ocean', name: 'Ocean waves', icon: '🌊', category: 'nature', description: 'Slow, rolling surf and coastal air.' },
-  { id: 'wind', name: 'Tree-top wind', icon: '〰', category: 'nature', description: 'Air moving softly through the trees.' },
-  { id: 'forest', name: 'Forest ambience', icon: '♧', category: 'nature', description: 'A leafy hush with distant bird calls.' },
-  { id: 'birds', name: 'Morning birds', icon: '♬', category: 'nature', description: 'Small, gentle synthesized bird calls.' },
-  { id: 'insects', name: 'Night insects', icon: '✳', category: 'nature', description: 'A soft evening chorus.' },
-  { id: 'fire', name: 'Fireplace', icon: '♨', category: 'ambience', description: 'Low warmth with quiet crackle textures.' },
-  { id: 'white', name: 'White noise', icon: '▥', category: 'noise', description: 'Even broadband noise.' },
-  { id: 'pink', name: 'Pink noise', icon: '▧', category: 'noise', description: 'A softer, balanced noise spectrum.' },
-  { id: 'brown', name: 'Brown noise', icon: '▨', category: 'noise', description: 'Deep, low-frequency noise.' },
-  { id: 'fan', name: 'Quiet fan', icon: '◉', category: 'ambience', description: 'A steady fan-like hum.' },
-  { id: 'ac', name: 'Air conditioner', icon: '❉', category: 'ambience', description: 'A smooth mechanical room tone.' },
-  { id: 'meditation', name: 'Meditation tone', icon: 'ॐ', category: 'ambience', description: 'A slow, soft tonal drone.' }
+  { id: 'rain', name: 'Mưa nhẹ', icon: '☂', category: 'weather', description: 'Tiếng mưa rơi êm dịu trong buổi tối yên tĩnh.' },
+  { id: 'heavy-rain', name: 'Mưa lớn', icon: '🌧', category: 'weather', description: 'Tiếng mưa đều và dày, được làm dịu để dễ nghe.' },
+  { id: 'rain-window', name: 'Mưa trên cửa kính', icon: '▥', category: 'weather', description: 'Những giọt mưa nhỏ khẽ chạm vào mặt kính.' },
+  { id: 'thunder', name: 'Sấm từ xa', icon: 'ϟ', category: 'weather', description: 'Tiếng sấm trầm vang vọng từ xa.' },
+  { id: 'stream', name: 'Suối chảy', icon: '≈', category: 'nature', description: 'Dòng nước róc rách nhẹ nhàng.' },
+  { id: 'waterfall', name: 'Thác nước', icon: '▤', category: 'nature', description: 'Âm thanh dòng nước đổ liên tục, không quá gắt.' },
+  { id: 'ocean', name: 'Sóng biển', icon: '🌊', category: 'nature', description: 'Từng đợt sóng chậm rãi vỗ vào bờ.' },
+  { id: 'wind', name: 'Gió qua tán cây', icon: '〰', category: 'nature', description: 'Làn gió nhẹ luồn qua những tán lá.' },
+  { id: 'forest', name: 'Không gian rừng', icon: '♧', category: 'nature', description: 'Không khí rừng yên tĩnh cùng tiếng chim xa xa.' },
+  { id: 'birds', name: 'Chim hót buổi sáng', icon: '♬', category: 'nature', description: 'Tiếng chim líu lo được mô phỏng nhẹ nhàng.' },
+  { id: 'insects', name: 'Côn trùng ban đêm', icon: '✳', category: 'nature', description: 'Âm thanh nền yên ả của đêm hè.' },
+  { id: 'fire', name: 'Lò sưởi', icon: '♨', category: 'ambience', description: 'Tiếng lửa tí tách nhỏ và ấm áp.' },
+  { id: 'white', name: 'Nhiễu trắng', icon: '▥', category: 'noise', description: 'Âm thanh nhiễu đều trên nhiều dải tần.' },
+  { id: 'pink', name: 'Nhiễu hồng', icon: '▧', category: 'noise', description: 'Âm thanh nền cân bằng, dịu hơn nhiễu trắng.' },
+  { id: 'brown', name: 'Nhiễu nâu', icon: '▨', category: 'noise', description: 'Âm thanh trầm, sâu và ít âm cao.' },
+  { id: 'fan', name: 'Quạt chạy êm', icon: '◉', category: 'ambience', description: 'Tiếng quạt đều và nhỏ.' },
+  { id: 'ac', name: 'Máy điều hòa', icon: '❉', category: 'ambience', description: 'Âm nền máy điều hòa êm dịu.' },
+  { id: 'meditation', name: 'Âm thanh thiền', icon: 'ॐ', category: 'ambience', description: 'Âm ngân trầm, chậm và nhẹ nhàng.' }
 ];
 
 const CHIMES = {
@@ -40,35 +40,70 @@ export class AudioManager {
     this.master = null;
     this.alarmBus = null;
     this.noiseBuffer = null;
+    this.whiteNoiseBuffer = null;
+    this.compressor = null;
     this.tracks = new Map();
-    this.masterVolume = 70;
+    this.masterVolume = 48;
     this.alarmSourceNodes = [];
     this.alarmLoop = false;
   }
 
   async unlock() {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) throw new Error('Web Audio API is not supported in this browser.');
+    if (!AudioContextClass) throw new Error('Trình duyệt này không hỗ trợ Web Audio API.');
     if (!this.context) {
       this.context = new AudioContextClass();
       this.master = this.context.createGain();
       this.master.gain.value = this.masterVolume / 100;
-      this.master.connect(this.context.destination);
+      this.compressor = this.context.createDynamicsCompressor();
+      this.compressor.threshold.value = -26;
+      this.compressor.knee.value = 24;
+      this.compressor.ratio.value = 4;
+      this.compressor.attack.value = 0.012;
+      this.compressor.release.value = 0.28;
+      this.master.connect(this.compressor);
+      this.compressor.connect(this.context.destination);
       this.alarmBus = this.context.createGain();
       this.alarmBus.gain.value = (this.getSettings()?.alarm?.volume ?? 70) / 100;
       this.alarmBus.connect(this.context.destination);
-      this.noiseBuffer = this.#makeNoiseBuffer();
+      this.noiseBuffer = this.#makeNoiseBuffer('pink');
+      this.whiteNoiseBuffer = this.#makeNoiseBuffer('white');
     }
     if (this.context.state === 'suspended') await this.context.resume();
     return this.context;
   }
 
-  #makeNoiseBuffer() {
+  #makeNoiseBuffer(color = 'pink') {
     const sampleRate = this.context.sampleRate;
-    const length = sampleRate * 3;
-    const buffer = this.context.createBuffer(1, length, sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < length; i += 1) data[i] = Math.random() * 2 - 1;
+    const length = sampleRate * 8;
+    const buffer = this.context.createBuffer(2, length, sampleRate);
+    for (let channel = 0; channel < 2; channel += 1) {
+      const data = buffer.getChannelData(channel);
+      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      let peak = 0;
+      for (let i = 0; i < length; i += 1) {
+        const white = Math.random() * 2 - 1;
+        let sample = white;
+        if (color === 'pink') {
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          sample = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.11;
+          b6 = white * 0.115926;
+        }
+        data[i] = sample;
+        peak = Math.max(peak, Math.abs(sample));
+      }
+      const scale = color === 'pink' ? Math.min(1.35, 0.16 / Math.max(0.001, peak)) : 0.28;
+      const edge = Math.floor(sampleRate * 0.035);
+      for (let i = 0; i < length; i += 1) {
+        const fade = Math.min(1, i / edge, (length - 1 - i) / edge);
+        data[i] *= scale * Math.max(0, fade);
+      }
+    }
     return buffer;
   }
 
@@ -92,7 +127,7 @@ export class AudioManager {
 
   async start(id, volume = 65) {
     const definition = SOUND_LIBRARY.find(sound => sound.id === id);
-    if (!definition) throw new Error('Unknown ambient sound.');
+    if (!definition) throw new Error('Không tìm thấy âm thanh thư giãn này.');
     await this.unlock();
     if (this.tracks.has(id)) return;
     const ctx = this.context;
@@ -108,8 +143,13 @@ export class AudioManager {
   }
 
   #levelFor(volume, id) {
-    const base = { rain: .38, 'heavy-rain': .42, 'rain-window': .32, thunder: .36, stream: .35, waterfall: .4, ocean: .4, wind: .34, forest: .3, birds: .26, insects: .2, fire: .28, white: .23, pink: .28, brown: .34, fan: .25, ac: .2, meditation: .23 };
-    return (base[id] ?? .3) * (Math.max(0, Math.min(100, Number(volume))) / 100);
+    const base = {
+      rain: .105, 'heavy-rain': .12, 'rain-window': .095, thunder: .075,
+      stream: .11, waterfall: .13, ocean: .12, wind: .09, forest: .085,
+      birds: .075, insects: .045, fire: .065, white: .055, pink: .07,
+      brown: .085, fan: .065, ac: .055, meditation: .075
+    };
+    return (base[id] ?? .12) * (Math.max(0, Math.min(100, Number(volume))) / 100);
   }
 
   #buildSound(track) {
@@ -117,7 +157,7 @@ export class AudioManager {
     const id = track.id;
     const noise = () => {
       const source = ctx.createBufferSource();
-      source.buffer = this.noiseBuffer;
+      source.buffer = id === 'white' ? this.whiteNoiseBuffer : this.noiseBuffer;
       source.loop = true;
       track.sources.push(source);
       return source;
@@ -153,24 +193,24 @@ export class AudioManager {
       oscillator.connect(amp); amp.connect(track.output); oscillator.start(); track.sources.push(oscillator);
     };
     switch (id) {
-      case 'rain': connectNoise([filter('lowpass', 4200), filter('bandpass', 1250, .55)], .62); lfo(track.output.gain, .18, .035, .3); break;
-      case 'heavy-rain': connectNoise([filter('lowpass', 6500), filter('highpass', 180)], .8); lfo(track.output.gain, .12, .045, .38); break;
-      case 'rain-window': connectNoise([filter('highpass', 900), filter('bandpass', 2800, .8)], .42); lfo(track.output.gain, .3, .03, .26); this.#scheduleDrops(track, 2.8, 520, .03); break;
-      case 'thunder': connectNoise([filter('lowpass', 180), filter('lowshelf', 90)], .72); lfo(track.output.gain, .045, .09, .2); break;
-      case 'stream': connectNoise([filter('highpass', 260), filter('lowpass', 4300), filter('bandpass', 1200, .4)], .58); lfo(track.output.gain, .23, .045, .32); break;
-      case 'waterfall': connectNoise([filter('lowpass', 5200), filter('highpass', 140)], .8); lfo(track.output.gain, .075, .035, .35); break;
-      case 'ocean': connectNoise([filter('lowpass', 1200), filter('highpass', 65)], .85); lfo(track.output.gain, .08, .24, .5); break;
-      case 'wind': connectNoise([filter('lowpass', 600), filter('highpass', 45)], .56); lfo(track.output.gain, .07, .22, .34); break;
-      case 'forest': connectNoise([filter('lowpass', 2400), filter('highpass', 700)], .27); this.#scheduleBirds(track, 5.5); break;
-      case 'birds': this.#scheduleBirds(track, 2.6); connectNoise([filter('lowpass', 1400)], .08); break;
-      case 'insects': drone(4100, 'sine', .012); drone(4300, 'sine', .009, 8); lfo(track.output.gain, 4.3, .08, .12); connectNoise([filter('bandpass', 3900, 2.5)], .18); break;
-      case 'fire': connectNoise([filter('lowpass', 950), filter('highpass', 90)], .42); this.#scheduleCrackle(track); break;
-      case 'white': connectNoise([], .48); break;
-      case 'pink': connectNoise([filter('lowpass', 2800), filter('highpass', 90)], .48); break;
-      case 'brown': connectNoise([filter('lowpass', 330), filter('lowshelf', 120)], .68); break;
-      case 'fan': drone(59, 'sine', .08); drone(118, 'sine', .014); connectNoise([filter('lowpass', 700), filter('highpass', 120)], .2); break;
-      case 'ac': drone(60, 'sine', .04); connectNoise([filter('lowpass', 1500), filter('highpass', 160)], .25); lfo(track.output.gain, .25, .025, .2); break;
-      case 'meditation': drone(174.61, 'sine', .09); drone(261.63, 'sine', .025); drone(349.23, 'sine', .012); lfo(track.output.gain, .07, .05, .22); break;
+      case 'rain': connectNoise([filter('lowpass', 1500), filter('highpass', 95)], .19); lfo(track.output.gain, .075, .012, .12); break;
+      case 'heavy-rain': connectNoise([filter('lowpass', 1850), filter('highpass', 85)], .23); lfo(track.output.gain, .06, .016, .14); break;
+      case 'rain-window': connectNoise([filter('lowpass', 1650), filter('highpass', 110)], .16); lfo(track.output.gain, .09, .01, .10); this.#scheduleDrops(track, 4.8, 420, .004); break;
+      case 'thunder': connectNoise([filter('lowpass', 155), filter('lowshelf', 80)], .24); lfo(track.output.gain, .028, .035, .12); break;
+      case 'stream': connectNoise([filter('lowpass', 1250), filter('highpass', 100)], .19); lfo(track.output.gain, .085, .018, .12); break;
+      case 'waterfall': connectNoise([filter('lowpass', 1750), filter('highpass', 75)], .23); lfo(track.output.gain, .04, .012, .13); break;
+      case 'ocean': connectNoise([filter('lowpass', 650), filter('highpass', 42)], .22); lfo(track.output.gain, .035, .045, .12); break;
+      case 'wind': connectNoise([filter('lowpass', 360), filter('highpass', 38)], .16); lfo(track.output.gain, .025, .04, .10); break;
+      case 'forest': connectNoise([filter('lowpass', 900), filter('highpass', 90)], .12); this.#scheduleBirds(track, 9.5); break;
+      case 'birds': this.#scheduleBirds(track, 6.2); connectNoise([filter('lowpass', 700)], .022); break;
+      case 'insects': drone(2100, 'sine', .0025); drone(2180, 'sine', .002, 5); lfo(track.output.gain, .75, .012, .05); connectNoise([filter('lowpass', 2300), filter('highpass', 1450)], .022); break;
+      case 'fire': connectNoise([filter('lowpass', 420), filter('highpass', 55)], .14); break;
+      case 'white': connectNoise([filter('lowpass', 2400)], .075); break;
+      case 'pink': connectNoise([filter('lowpass', 1800), filter('highpass', 55)], .10); break;
+      case 'brown': connectNoise([filter('lowpass', 180), filter('lowshelf', 90)], .14); break;
+      case 'fan': drone(58, 'sine', .020); drone(116, 'sine', .004); connectNoise([filter('lowpass', 420), filter('highpass', 70)], .075); break;
+      case 'ac': drone(60, 'sine', .014); connectNoise([filter('lowpass', 650), filter('highpass', 75)], .08); lfo(track.output.gain, .08, .008, .07); break;
+      case 'meditation': drone(174.61, 'sine', .018); drone(261.63, 'sine', .006); drone(349.23, 'sine', .002); lfo(track.output.gain, .018, .01, .075); break;
       default: connectNoise([filter('lowpass', 2000)], .25);
     }
   }
@@ -179,10 +219,10 @@ export class AudioManager {
     const createDrop = () => {
       if (track.stopped || !this.context) return;
       const ctx = this.context; const osc = ctx.createOscillator(); const amp = ctx.createGain();
-      osc.type = 'sine'; osc.frequency.setValueAtTime(frequency + Math.random() * 500, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(180 + Math.random() * 120, ctx.currentTime + .08);
-      amp.gain.setValueAtTime(.0001, ctx.currentTime); amp.gain.exponentialRampToValueAtTime(volume * (.5 + Math.random()), ctx.currentTime + .008); amp.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + .11);
-      osc.connect(amp); amp.connect(track.output); osc.start(); osc.stop(ctx.currentTime + .12); track.sources.push(osc); track.nodes.push(amp);
+      osc.type = 'sine'; osc.frequency.setValueAtTime(frequency + Math.random() * 220, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(260 + Math.random() * 90, ctx.currentTime + .18);
+      amp.gain.setValueAtTime(.0001, ctx.currentTime); amp.gain.exponentialRampToValueAtTime(volume * (.25 + Math.random() * .15), ctx.currentTime + .035); amp.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + .34);
+      osc.connect(amp); amp.connect(track.output); osc.start(); osc.stop(ctx.currentTime + .36); track.sources.push(osc); track.nodes.push(amp);
     };
     const handle = setInterval(createDrop, interval * 1000 * (.6 + Math.random() * .8)); track.intervals.push(handle);
   }
@@ -194,28 +234,15 @@ export class AudioManager {
       for (let i = 0; i < count; i += 1) {
         const start = ctx.currentTime + i * (.075 + Math.random() * .05);
         const osc = ctx.createOscillator(); const amp = ctx.createGain();
-        const base = 1500 + Math.random() * 1900;
+        const base = 1250 + Math.random() * 1300;
         osc.type = 'sine'; osc.frequency.setValueAtTime(base, start); osc.frequency.exponentialRampToValueAtTime(base * (1.15 + Math.random() * .35), start + .07); osc.frequency.exponentialRampToValueAtTime(base * .82, start + .17);
-        amp.gain.setValueAtTime(.0001, start); amp.gain.exponentialRampToValueAtTime(.035 + Math.random() * .025, start + .02); amp.gain.exponentialRampToValueAtTime(.0001, start + .2);
+        amp.gain.setValueAtTime(.0001, start); amp.gain.exponentialRampToValueAtTime(.012 + Math.random() * .008, start + .025); amp.gain.exponentialRampToValueAtTime(.0001, start + .2);
         osc.connect(amp); amp.connect(track.output); osc.start(start); osc.stop(start + .22); track.sources.push(osc); track.nodes.push(amp);
       }
     };
     chirp(); const handle = setInterval(chirp, interval * 1000 * (.65 + Math.random() * .8)); track.intervals.push(handle);
   }
 
-  #scheduleCrackle(track) {
-    const crackle = () => {
-      if (track.stopped || !this.context) return;
-      const ctx = this.context; const src = ctx.createBufferSource(); const amp = ctx.createGain();
-      src.buffer = this.noiseBuffer;
-      const start = ctx.currentTime; const duration = .018 + Math.random() * .05;
-      const band = ctx.createBiquadFilter(); band.type = 'highpass'; band.frequency.value = 900 + Math.random() * 2600;
-      amp.gain.setValueAtTime(.0001, start); amp.gain.exponentialRampToValueAtTime(.025 + Math.random() * .04, start + .004); amp.gain.exponentialRampToValueAtTime(.0001, start + duration);
-      src.connect(band); band.connect(amp); amp.connect(track.output); src.start(start); src.stop(start + duration + .005);
-      track.sources.push(src); track.nodes.push(amp, band);
-    };
-    const handle = setInterval(crackle, 140 + Math.random() * 390); track.intervals.push(handle);
-  }
 
   setVolume(id, volume) {
     const track = this.tracks.get(id);
@@ -307,6 +334,6 @@ export class AudioManager {
 
   destroy() {
     this.stopAll(); this.stopChime();
-    if (this.context) { this.context.close().catch(() => {}); this.context = null; }
+    if (this.context) { this.context.close().catch(() => {}); this.context = null; this.compressor = null; }
   }
 }
